@@ -15,6 +15,9 @@ services:
       - type: bind
         source: /mnt/pangaea/shared_data/TV_Shows
         target: /data/tvshows
+      - type: bind
+        source: /mnt/pangaea/shared_data/Books
+        target: /data/books
     devices:
       - /dev/dri:/dev/dri
       - /dev/kfd:/dev/kfd
