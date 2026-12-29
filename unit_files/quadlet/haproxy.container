@@ -9,7 +9,7 @@ StartLimitIntervalSec=500
 StartLimitBurst=5
 
 [Container]
-Image=docker.io/haproxytech/haproxy-alpine-quic@sha256:8b660152db005a44955b6173f99ea234d8853d6c54e186a9ef8eed8243a91e52
+Image=docker.io/haproxytech/haproxy-alpine@sha256:23aa48fd6ec7696c1deb35b3452496547ef902425881c879c266b5f8cab4ceb9
 ContainerName=haproxy
 Network=homelab.network
 PublishPort=80:80/tcp
