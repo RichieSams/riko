@@ -1,0 +1,34 @@
+[Unit]
+Description=Jellyfin
+RequiresMountsFor=/mnt/pangaea
+AssertPathIsMountPoint=/mnt/pangaea
+
+# Prevent auto-restart flapping
+StartLimitIntervalSec=500
+StartLimitBurst=5
+
+[Container]
+Image=lscr.io/linuxserver/jellyfin@sha256:51252e7a416e703cdc3cd91e8a54673a2430cc80409be8a38abe511411577b95
+ContainerName=jellyfin
+Network=homelab.network
+Environment=TZ=America/New_York
+Environment=DOCKER_MODS=linuxserver/mods:jellyfin-amd
+Volume=/mnt/pangaea/jellyfin/config:/config
+Volume=/mnt/pangaea/jellyfin/cache:/cache
+Volume=/mnt/pangaea/shared_data/Movies:/data/movies
+Volume=/mnt/pangaea/shared_data/TV_Shows:/data/tvshows
+Volume=/mnt/pangaea/shared_data/Books:/data/books
+AddDevice=/dev/dri:/dev/dri
+AddDevice=/dev/kfd:/dev/kfd
+
+[Service]
+# Increase start timeout to allow for image pulls
+TimeoutStartSec=180
+
+# Auto-restart
+Restart=on-failure
+# With a cooldown period
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

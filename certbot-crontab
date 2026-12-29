@@ -1,1 +1,0 @@
-@hourly /bin/bash /renew-certs.sh

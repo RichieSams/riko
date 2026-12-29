@@ -1,0 +1,27 @@
+[Unit]
+Description=Nebula Sync
+RequiresMountsFor=/mnt/pangaea
+AssertPathIsMountPoint=/mnt/pangaea
+
+# Prevent auto-restart flapping
+StartLimitIntervalSec=500
+StartLimitBurst=5
+
+[Container]
+Image=ghcr.io/lovelaze/nebula-sync@sha256:e6bb9ac7dbf4471b066cb5db74929c6fa7cfa2251a0682fa85f6da8f687ba4bf
+ContainerName=nebula-sync
+Network=homelab.network
+EnvironmentFile=/mnt/pangaea/nebula/.env
+Environment=FULL_SYNC=true RUN_GRAVITY=true "CRON=0 * * * *"
+
+[Service]
+# Increase start timeout to allow for image pulls
+TimeoutStartSec=180
+
+# Auto-restart
+Restart=on-failure
+# With a cooldown period
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

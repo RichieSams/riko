@@ -1,0 +1,31 @@
+[Unit]
+Description=Grafana
+RequiresMountsFor=/mnt/pangaea
+AssertPathIsMountPoint=/mnt/pangaea
+
+# Prevent auto-restart flapping
+StartLimitIntervalSec=500
+StartLimitBurst=5
+
+[Container]
+Image=docker.io/grafana/grafana-oss@sha256:a0f881232a6fb71a0554a47d0fe2203b6888fe77f4cefb7ea62bed7eb54e13c3
+ContainerName=grafana
+Network=homelab.network
+Environment=GF_SECURITY_ADMIN_USER=admin
+Environment=GF_SECURITY_ADMIN_PASSWORD__FILE=/run/secrets/grafana-admin-password
+Environment=GF_INSTALL_PLUGINS=
+Environment=GF_AUTH_ANONYMOUS_ENABLED=false
+Volume=/mnt/pangaea/grafana:/var/lib/grafana
+Volume=/mnt/pangaea/grafana-secrets/admin-password:/run/secrets/grafana-admin-password:ro
+
+[Service]
+# Increase start timeout to allow for image pulls
+TimeoutStartSec=180
+
+# Auto-restart
+Restart=on-failure
+# With a cooldown period
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

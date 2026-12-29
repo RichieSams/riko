@@ -1,0 +1,31 @@
+[Unit]
+Description=HAProxy
+After=jellyfin.service grafana.service alertmanager.service vmagent.service
+RequiresMountsFor=/mnt/pangaea
+AssertPathIsMountPoint=/mnt/pangaea
+
+# Prevent auto-restart flapping
+StartLimitIntervalSec=500
+StartLimitBurst=5
+
+[Container]
+Image=docker.io/haproxytech/haproxy-alpine-quic@sha256:8b660152db005a44955b6173f99ea234d8853d6c54e186a9ef8eed8243a91e52
+ContainerName=haproxy
+Network=homelab.network
+PublishPort=80:80/tcp
+PublishPort=443:443/tcp
+PublishPort=443:443/udp
+Volume=/etc/nixos/riko/config/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+Volume=/mnt/pangaea/haproxy/certs:/certs:ro
+
+[Service]
+# Increase start timeout to allow for image pulls
+TimeoutStartSec=180
+
+# Auto-restart
+Restart=on-failure
+# With a cooldown period
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

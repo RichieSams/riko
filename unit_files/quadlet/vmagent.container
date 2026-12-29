@@ -1,0 +1,30 @@
+[Unit]
+Description=vmagent
+Wants=victoriametrics.service
+After=victoriametrics.service
+RequiresMountsFor=/mnt/pangaea
+AssertPathIsMountPoint=/mnt/pangaea
+
+# Prevent auto-restart flapping
+StartLimitIntervalSec=500
+StartLimitBurst=5
+
+[Container]
+Image=docker.io/victoriametrics/vmagent@sha256:3422be2f7a3ba1e1d3eb2ccd261e50d59cec8f308a08170c356d8f048f537f74
+ContainerName=vmagent
+Network=homelab.network
+Volume=/etc/nixos/riko/config/scrape-config.yaml:/scrape-config.yaml:ro
+Volume=/mnt/pangaea/vmagent:/var/lib/vmagent
+Exec=-promscrape.config=/scrape-config.yaml -remoteWrite.url=http://victoriametrics:8428/api/v1/write -remoteWrite.tmpDataPath=/var/lib/vmagent
+
+[Service]
+# Increase start timeout to allow for image pulls
+TimeoutStartSec=180
+
+# Auto-restart
+Restart=on-failure
+# With a cooldown period
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

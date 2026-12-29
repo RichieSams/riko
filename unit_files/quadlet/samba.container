@@ -1,0 +1,32 @@
+[Unit]
+Description=Samba
+RequiresMountsFor=/mnt/pangaea
+AssertPathIsMountPoint=/mnt/pangaea
+
+# Prevent auto-restart flapping
+StartLimitIntervalSec=500
+StartLimitBurst=5
+
+[Container]
+Image=docker.io/dperson/samba@sha256:66088b78a19810dd1457a8f39340e95e663c728083efa5fe7dc0d40b2478e869
+ContainerName=samba
+Network=homelab.network
+PublishPort=139:139/tcp
+PublishPort=445:445/tcp
+PublishPort=137:137/udp
+PublishPort=138:138/udp
+Environment=TZ=America/New_York
+Volume=/mnt/pangaea/shared_data:/mnt/pangaea/shared_data
+Exec=-s "Pangaea;/mnt/pangaea/shared_data;yes;no;yes" -n
+
+[Service]
+# Increase start timeout to allow for image pulls
+TimeoutStartSec=180
+
+# Auto-restart
+Restart=on-failure
+# With a cooldown period
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

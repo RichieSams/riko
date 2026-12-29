@@ -1,0 +1,37 @@
+[Unit]
+Description=InfluxDB
+RequiresMountsFor=/mnt/pangaea
+AssertPathIsMountPoint=/mnt/pangaea
+
+# Prevent auto-restart flapping
+StartLimitIntervalSec=500
+StartLimitBurst=5
+
+[Container]
+Image=docker.io/library/influxdb@sha256:9bd00fec36c83a49ec02696cfb81456e0829bb010d0a7f6ed3ded434c3647970
+ContainerName=influxdb
+Network=homelab.network
+PublishPort=8086:8086/tcp
+Environment=DOCKER_INFLUXDB_INIT_MODE=setup
+Environment=DOCKER_INFLUXDB_INIT_USERNAME_FILE=/run/secrets/influxdb-admin-username
+Environment=DOCKER_INFLUXDB_INIT_PASSWORD_FILE=/run/secrets/influxdb-admin-password
+Environment=DOCKER_INFLUXDB_INIT_ADMIN_TOKEN_FILE=/run/secrets/influxdb-admin-token
+Environment=DOCKER_INFLUXDB_INIT_ORG=docs
+Environment=DOCKER_INFLUXDB_INIT_BUCKET=home
+Volume=/mnt/pangaea/influxdb/data:/var/lib/influxdb2
+Volume=/mnt/pangaea/influxdb/config:/etc/influxdb2
+Volume=/mnt/pangaea/influxdb/admin-username:/run/secrets/influxdb-admin-username:ro
+Volume=/mnt/pangaea/influxdb/admin-password:/run/secrets/influxdb-admin-password:ro
+Volume=/mnt/pangaea/influxdb/admin-token:/run/secrets/influxdb-admin-token:ro
+
+[Service]
+# Increase start timeout to allow for image pulls
+TimeoutStartSec=180
+
+# Auto-restart
+Restart=on-failure
+# With a cooldown period
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

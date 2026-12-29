@@ -1,0 +1,5 @@
+# Add authorized public keys only. Never add a private key here.
+[
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKY4DoQzKpWuJncIFYyOauus90Y7gKJC7PnsZb872YTm adrian@adrian-laptop-ubu"
+    "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC+yeP5FGvKsco9um4FXako9KeGVdOJDpVHP8V3aTIpPCffsZuzIgoAHJXXLJx51Tg9fFOFmtVDWkVQHHHU+sfB49PKOB5QDyadh8u40bin9lEyH0vxIHnvJYC8JLrLn1OtPrmmS1V9ol0oO36SctgJwaw+LtCzTocYbwbB30dP7TFPbEjPNa73Qa3tUWLLGouOxsXP17L3m1nI2FpkzKqmSyXvPbxScmkXMhH0wV+Ttw7JgEIT+z2pGEtNHwqP7jDvCDJU6ICJ3MTnqS79eXwBA5jY0GZHPGx5dtUhCYWxjmsx/HodRPSUNxDgwH2Ofb1KeViwxtgkxf5yjiU0nGrR Adrian@DESKTOP-DFO63B2"
+]

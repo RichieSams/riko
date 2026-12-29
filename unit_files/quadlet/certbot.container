@@ -1,0 +1,28 @@
+[Unit]
+Description=Certbot renewal
+RequiresMountsFor=/mnt/pangaea
+AssertPathIsMountPoint=/mnt/pangaea
+
+# Prevent auto-restart flapping
+StartLimitIntervalSec=500
+StartLimitBurst=5
+
+[Container]
+Image=ghcr.io/richiesams/certbot_cron@sha256:3a616c26588801db635dca8932c8f59980c9ddf2672fa6849f98f9cfcb1adf3e
+ContainerName=certbot
+Network=homelab.network
+Entrypoint=certbot
+Exec=renew --non-interactive --no-directory-hooks --deploy-hook "sh /certbot-deploy.sh"
+Volume=/etc/riko/certbot-deploy.sh:/certbot-deploy.sh:ro
+Volume=/mnt/pangaea/certbot/porkbun.ini:/conf/porkbun.ini:ro
+Volume=/mnt/pangaea/certbot/letsencrypt:/etc/letsencrypt
+Volume=/mnt/pangaea/certbot/logs:/var/log/letsencrypt
+Volume=/mnt/pangaea/haproxy:/haproxy
+Volume=/run/certbot:/run/certbot
+
+[Service]
+Type=oneshot
+TimeoutStartSec=30min
+RuntimeDirectory=certbot
+RuntimeDirectoryMode=0700
+ExecStopPost=/bin/sh -c 'if [ -f /run/certbot/restart-haproxy ] && /run/current-system/sw/bin/systemctl is-active --quiet haproxy.service; then exec /run/current-system/sw/bin/systemctl --no-block try-restart haproxy.service; fi'

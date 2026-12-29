@@ -1,0 +1,27 @@
+[Unit]
+Description=vmalert
+Wants=victoriametrics.service alertmanager.service
+After=victoriametrics.service alertmanager.service
+
+# Prevent auto-restart flapping
+StartLimitIntervalSec=500
+StartLimitBurst=5
+
+[Container]
+Image=docker.io/victoriametrics/vmalert@sha256:b35039862bd129e50f02cfdbec0c0fe5bb54b01c7f452d3423eddc6d27099bd0
+ContainerName=vmalert
+Network=homelab.network
+Volume=/etc/nixos/riko/config/alert-rules.yaml:/alert-rules.yaml:ro
+Exec=-rule=/alert-rules.yaml -datasource.url=http://victoriametrics:8428 -notifier.url=http://alertmanager:9093 -remoteWrite.url=http://victoriametrics:8428 -remoteRead.url=http://victoriametrics:8428
+
+[Service]
+# Increase start timeout to allow for image pulls
+TimeoutStartSec=180
+
+# Auto-restart
+Restart=on-failure
+# With a cooldown period
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
